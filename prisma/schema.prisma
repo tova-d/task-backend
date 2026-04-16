@@ -1,0 +1,53 @@
+// 1. הגדרת מקור הנתונים (Database)
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// 2. הגדרת מחולל הקוד (Client)
+generator client {
+  provider = "prisma-client-js"
+}
+
+// 3. הגדרת רשימות קבועות (Enums)
+enum GameStatus {
+  WAITING
+  STARTED
+  FINISHED
+}
+
+enum PlayerRole {
+  PLAYER
+  ADMIN
+}
+
+// 4. מודל משתמש
+model User {
+  id    Int               @id @default(autoincrement())
+  games GameParticipant[] // קשר: למשתמש אחד יכולים להיות הרבה רישומים למשחקים
+}
+
+// 5. מודל משחק
+model Game {
+  id           Int               @id @default(autoincrement())
+  status       GameStatus        @default(WAITING)
+  participants GameParticipant[] // קשר: במשחק אחד יש הרבה משתתפים
+}
+
+// 6. טבלת קשר (מנהלת את החיבור בין משתמש למשחק)
+model GameParticipant {
+  id     Int        @id @default(autoincrement())
+  role   PlayerRole @default(PLAYER)
+  score  Int        @default(0)
+  
+  // קשר למשתמש
+  user   User       @relation(fields: [userId], references: [id])
+  userId Int
+  
+  // קשר למשחק
+  game   Game       @relation(fields: [gameId], references: [id])
+  gameId Int
+
+  // אבטחה: מונע מצב שבו אותו userId נרשם לאותו gameId פעמיים
+  @@unique([userId, gameId]) 
+}

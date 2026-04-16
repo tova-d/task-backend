@@ -1,0 +1,18 @@
+services:
+  db:
+    image: postgres:15
+    environment:
+      POSTGRES_USER: user
+      POSTGRES_PASSWORD: password
+      POSTGRES_DB: game_db
+    ports:
+      - "5432:5432"
+
+  app:
+    build: .
+    environment:
+      DATABASE_URL: "postgresql://user:password@db:5432/game_db?schema=public"
+    depends_on:
+      - db
+    command: >
+      sh -c "sleep 5 && npx prisma db push && tsx main.ts"
